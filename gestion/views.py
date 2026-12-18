@@ -4,7 +4,6 @@ from django.contrib.auth.models import User, Group
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -19,7 +18,7 @@ from .forms import (
     MotoForm, RapportControleForm, UserForm,
 )
 from .models import AgentControle, Conducteur, Gestionnaire, Moto, RapportControle
-from .serializers import ConducteurPublicSerializer, ConducteurSerializer
+from .serializers import ConducteurSerializer
 
 
 @gestionnaire_required
@@ -205,7 +204,8 @@ def agent_conducteur_detail(request, pk):
         messages.error(request, "Veuillez corriger le rapport.")
     return render(request, "agent/conducteur_detail.html", {
         "conducteur": conducteur, "rapport_form": form,
-        "rapports": conducteur.rapports_controle.select_related("agent__user").all(),
+        "assurance_valide": bool(conducteur.validite_assurance and conducteur.validite_assurance >= timezone.localdate()),
+        "rapports": conducteur.rapports_controle.filter(agent=request.user.agentcontrole).select_related("agent__user").all(),
     })
 
 
@@ -321,3 +321,14 @@ def remplacer_moto(request, conducteur_pk):
     else:
         form = MotoForm()
     return render(request, "gestion/modifier_moto.html", {"form": form, "conducteur": conducteur})
+
+
+@gestionnaire_required
+def traiter_rapport(request, pk):
+    rapport = get_object_or_404(RapportControle, pk=pk)
+    if request.method == "POST":
+        rapport.traite = True
+        rapport.commentaire_gestionnaire = request.POST.get("commentaire_gestionnaire", "").strip()
+        rapport.save(update_fields=("traite", "commentaire_gestionnaire"))
+        messages.success(request, "Rapport marqué comme traité.")
+    return redirect("dashboard")
