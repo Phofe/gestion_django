@@ -3,6 +3,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db.models.deletion import ProtectedError
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -127,8 +128,11 @@ def modifier_conducteur(request, pk):
 def supprimer_conducteur(request, pk):
     conducteur = get_object_or_404(Conducteur, pk=pk)
     if request.method == "POST":
-        conducteur.delete()
-        messages.success(request, "Conducteur supprimé.")
+        try:
+            conducteur.delete()
+            messages.success(request, "Conducteur supprimé.")
+        except ProtectedError:
+            messages.error(request, "Ce conducteur possède un historique de motos ou de contrôles. Les données historiques sont protégées.")
         return redirect("dashboard")
     return render(request, "gestion/confirmation_suppression_conducteur.html", {
         "conducteur": conducteur
