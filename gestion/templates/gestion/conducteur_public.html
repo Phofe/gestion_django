@@ -19,7 +19,8 @@
       <p class="font-mono text-lg">{{ conducteur.numero_identification }}</p>
       <div class="mt-6 rounded-xl p-4 {% if statut_assurance %}bg-green-50 text-green-800{% else %}bg-amber-50 text-amber-800{% endif %}">
         <p class="font-semibold">{% if statut_assurance %}Assurance déclarée valide{% else %}Validité de l'assurance non confirmée{% endif %}</p>
-        <p class="mt-1 text-sm">Échéance : {{ conducteur.validite_assurance|date:"d/m/Y"|default:"Non renseignée" }}</p>
+        <p class="mt-1 text-sm">La date exacte et les références des documents sont réservées aux utilisateurs autorisés.</p>
+        <p class="mt-2 text-sm">Droit taxi : {% if statut_droit_taxi %}Souscription enregistrée{% else %}À vérifier{% endif %}</p>
       </div>
       <p class="mt-6 text-xs text-slate-500">Cette page publique ne présente pas les coordonnées, l'adresse, la date de naissance ni les numéros des documents personnels.</p>
     </section>
