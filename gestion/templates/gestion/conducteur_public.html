@@ -22,6 +22,7 @@
         <p class="mt-1 text-sm">La date exacte et les références des documents sont réservées aux utilisateurs autorisés.</p>
         <p class="mt-2 text-sm">Droit taxi : {% if statut_droit_taxi %}Souscription enregistrée{% else %}À vérifier{% endif %}</p>
       </div>
+      <a class="mt-5 inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" href="{% url 'custom_login' %}?next={% url 'agent_conducteur_detail' conducteur.pk %}">Accès réservé aux agents de contrôle</a>
       <p class="mt-6 text-xs text-slate-500">Cette page publique ne présente pas les coordonnées, l'adresse, la date de naissance ni les numéros des documents personnels.</p>
     </section>
     <footer class="bg-slate-50 px-5 py-3 text-center text-xs text-slate-500">ZemiConnect — vérification publique</footer>
