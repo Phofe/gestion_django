@@ -26,5 +26,6 @@ urlpatterns = [
     path("moto/modifier/<int:pk>/", views.modifier_moto, name="modifier_moto"),
     path("moto/supprimer/<int:pk>/", views.supprimer_moto, name="supprimer_moto"),
     path("moto/remplacer/<int:conducteur_pk>/", views.remplacer_moto, name="remplacer_moto"),
+    path("rapports/<int:pk>/traiter/", views.traiter_rapport, name="traiter_rapport"),
     path("logout/", views.custom_logout, name="logout"),
 ]
