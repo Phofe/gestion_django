@@ -120,7 +120,7 @@
 <!-- Section Moto -->
 <section class="mb-10 bg-white rounded-xl shadow-sm">
     <div class="p-6 border-b border-gray-200">
-        <h2 class="text-xl font-semibold text-gray-800">Motos enregistrées</h2>
+        <h2 class="text-xl font-semibold text-gray-800">Motos et historique</h2>
     </div>
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
@@ -133,6 +133,7 @@
                     <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Immatriculation</th>
                     <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Couleur</th>
                     <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">N° Châssis</th>
+                    <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Statut</th>
                     <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">Actions</th>
                 </tr>
             </thead>
@@ -148,6 +149,7 @@
                     <td class="px-4 py-3 text-sm text-gray-900 font-medium">{{ moto.immatriculation }}</td>
                     <td class="px-4 py-3 text-sm text-gray-500">{{ moto.couleur }}</td>
                     <td class="px-4 py-3 text-sm text-gray-900 font-mono">{{ moto.numero_chassis }}</td>
+                    <td class="px-4 py-3 text-sm">{% if moto.est_actuelle %}Actuelle{% else %}Archivée{% endif %}</td>
                     <td class="px-4 py-3 text-sm">
                         <div class="flex space-x-3">
                             <a href="{% url 'modifier_moto' moto.id %}" class="text-indigo-600 hover:text-indigo-900">Éditer</a>
@@ -158,7 +160,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="8" class="px-4 py-6 text-center text-gray-500">Aucune moto enregistrée</td>
+                    <td colspan="9" class="px-4 py-6 text-center text-gray-500">Aucune moto enregistrée</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -204,6 +206,28 @@
 </section>
 
 
+        <section class="mb-10 rounded-xl bg-white shadow-sm">
+            <div class="border-b p-6"><h2 class="text-xl font-semibold">Rapports d'anomalie des agents</h2></div>
+            <div class="divide-y">
+              {% for rapport in rapports %}
+              <article class="p-5">
+                <div class="flex flex-wrap justify-between gap-2">
+                  <p class="font-semibold">{{ rapport.get_type_anomalie_display }} — {{ rapport.conducteur.prenoms }} {{ rapport.conducteur.nom }}</p>
+                  <span class="text-sm">{% if rapport.traite %}Traité{% else %}En attente{% endif %}</span>
+                </div>
+                <p class="mt-2 text-sm">{{ rapport.description }}</p>
+                <p class="mt-1 text-xs text-gray-500">Agent : {{ rapport.agent.user.username }} · {{ rapport.date_creation|date:"d/m/Y H:i" }}</p>
+                {% if not rapport.traite %}
+                <form method="post" action="{% url 'traiter_rapport' rapport.pk %}" class="mt-3 flex flex-wrap gap-2">
+                  {% csrf_token %}
+                  <input name="commentaire_gestionnaire" placeholder="Commentaire de traitement" class="min-w-0 flex-1 rounded border px-3 py-2">
+                  <button class="rounded bg-indigo-600 px-4 py-2 text-white">Marquer comme traité</button>
+                </form>
+                {% else %}<p class="mt-2 text-sm text-gray-600">{{ rapport.commentaire_gestionnaire }}</p>{% endif %}
+              </article>
+              {% empty %}<p class="p-5 text-gray-500">Aucun rapport reçu.</p>{% endfor %}
+            </div>
+        </section>
     </main>
 </body>
 </html>
