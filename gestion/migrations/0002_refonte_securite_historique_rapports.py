@@ -64,6 +64,10 @@ class Migration(migrations.Migration):
             ],
             options={"ordering": ("-date_creation",)},
         ),
+        migrations.AlterModelOptions(
+            name="moto",
+            options={"ordering": ("-est_actuelle", "-date_debut", "-pk")},
+        ),
         migrations.AddConstraint(
             model_name="moto",
             constraint=models.UniqueConstraint(
