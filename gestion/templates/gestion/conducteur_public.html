@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vérification du conducteur | ZemiConnect</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+  <main class="w-full max-w-lg rounded-2xl bg-white shadow-lg overflow-hidden">
+    <div class="h-2 bg-indigo-600"></div>
+    <section class="p-7 text-center">
+      {% if conducteur.photo %}
+      <img src="{{ conducteur.photo.url }}" alt="Photo du conducteur" class="mx-auto mb-5 h-32 w-32 rounded-full object-cover">
+      {% endif %}
+      <p class="text-xs font-semibold uppercase tracking-widest text-indigo-600">Identité du conducteur</p>
+      <h1 class="mt-2 text-2xl font-bold text-slate-900">{{ conducteur.prenoms }} {{ conducteur.nom }}</h1>
+      <p class="mt-3 text-sm text-slate-500">N° d'identification</p>
+      <p class="font-mono text-lg">{{ conducteur.numero_identification }}</p>
+      <div class="mt-6 rounded-xl p-4 {% if statut_assurance %}bg-green-50 text-green-800{% else %}bg-amber-50 text-amber-800{% endif %}">
+        <p class="font-semibold">{% if statut_assurance %}Assurance déclarée valide{% else %}Validité de l'assurance non confirmée{% endif %}</p>
+        <p class="mt-1 text-sm">Échéance : {{ conducteur.validite_assurance|date:"d/m/Y"|default:"Non renseignée" }}</p>
+      </div>
+      <p class="mt-6 text-xs text-slate-500">Cette page publique ne présente pas les coordonnées, l'adresse, la date de naissance ni les numéros des documents personnels.</p>
+    </section>
+    <footer class="bg-slate-50 px-5 py-3 text-center text-xs text-slate-500">ZemiConnect — vérification publique</footer>
+  </main>
+</body>
+</html>
