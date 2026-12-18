@@ -1,5 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+import secrets
+
 from django.contrib.auth.models import User
 
 from .models import Conducteur, Moto, AgentControle, RapportControle
@@ -78,7 +80,7 @@ class AgentControleForm(forms.ModelForm):
         else:
             user = User.objects.create_user(
                 username=username,
-                password=password or User.objects.make_random_password(),
+                password=password or secrets.token_urlsafe(24),
             )
         agent = super().save(commit=False)
         agent.user = user
