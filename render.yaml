@@ -2,11 +2,17 @@ services:
   - type: web
     name: taxi-gestion
     runtime: python
-    buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn taxi.wsgi:application
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate && gunicorn taxi.wsgi:application
     envVars:
       - key: DJANGO_SETTINGS_MODULE
         value: taxi.settings
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: SITE_URL
+        value: ""
       - fromDatabase:
           name: taxi-db
           property: connectionString
