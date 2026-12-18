@@ -4,7 +4,7 @@ Application web de gestion et d’identification des conducteurs de taxi-moto, d
 
 ZemiConnect centralise les informations administratives des conducteurs et de leurs motos. Chaque conducteur enregistré peut disposer d’un QR code permettant d’accéder à sa fiche de consultation.
 
-> **État du dépôt :** cette documentation décrit les fonctionnalités visibles dans le code de la branche `master`. Elle ne constitue pas une certification de sécurité ni la preuve qu’un déploiement en production est opérationnel.
+> **État de la refonte :** la branche `refonte/zemiconnect-securite-metier` applique progressivement les décisions métier validées. Les corrections doivent encore passer les contrôles automatisés et une recette fonctionnelle avant déploiement. La branche `master` reste inchangée.
 
 ## Sommaire
 
@@ -27,9 +27,9 @@ Le projet vise à faciliter :
 
 - l’enregistrement et la consultation des conducteurs de taxi-moto ;
 - le suivi des informations d’identification, d’assurance et du droit taxi ;
-- l’association d’une moto à son conducteur ;
+- l’association d’une moto à son conducteur et la conservation de son historique ;
 - l’identification d’un conducteur au moyen d’un QR code ;
-- la gestion des accès des gestionnaires et des agents de contrôle.
+- la gestion des accès des gestionnaires et des agents de contrôle ;\n- le signalement et le traitement des anomalies détectées lors des contrôles.
 
 ## ✅ Fonctionnalités présentes dans le code
 
@@ -77,7 +77,7 @@ Lors de la création d’un conducteur, le modèle prévoit la génération d’
 
 ### API REST
 
-Une route GET permet de récupérer les données sérialisées d’un conducteur. Cette route est protégée par la permission `IsAuthenticated` de Django REST Framework.
+Une route GET permet aux gestionnaires authentifiés de récupérer les données sérialisées d’un conducteur. Les accès agents et publics ne doivent pas utiliser cette route administrative.
 
 ## 🧰 Technologies
 
@@ -176,7 +176,7 @@ Le code des signaux prévoit la création du profil Gestionnaire pour un superut
 
 ## 🔧 Configuration
 
-Avant d’exécuter ou de déployer le projet, vérifier les paramètres suivants dans `taxi/settings.py` :
+La configuration est désormais pilotée par des variables d’environnement. Utiliser `.env.example` comme liste de référence et fournir les valeurs dans l’environnement d’exécution. Les principaux paramètres sont :
 
 - `SECRET_KEY` : utiliser une variable d’environnement et une clé secrète propre à chaque environnement ;
 - `DEBUG` : désactiver le mode debug en production ;
@@ -221,7 +221,7 @@ Les écrans et les autorisations disponibles dépendent des routes et des contr�
 |---|---|---|---|
 | GET | `/api/conducteur/<id>/` | Récupérer les données d’un conducteur | Authentification requise |
 
-La réponse est produite par `ConducteurSerializer`, qui expose actuellement tous les champs du modèle `Conducteur`. Il est recommandé de limiter explicitement les champs retournés avant toute utilisation en production.
+La réponse est produite par `ConducteurSerializer` et réservée aux gestionnaires authentifiés. Les champs de ce sérialiseur sont déclarés explicitement.
 
 ## 🚀 Déploiement
 
@@ -238,17 +238,17 @@ La présence de ce fichier indique une configuration de déploiement envisagée 
 
 ## 🔍 Points de vigilance et améliorations
 
-Les éléments suivants ont été relevés à la lecture du code de la branche `master`. Ils sont à traiter avant une mise en production :
+Les éléments suivants restent à valider ou à terminer avant une mise en production :
 
-1. **Paramètres sensibles :** des valeurs sensibles sont présentes directement dans le fichier de configuration Django. Les remplacer par des variables d’environnement et renouveler les secrets exposés.
-2. **Mode debug et hôtes :** `DEBUG` est activé et `ALLOWED_HOSTS` est vide dans la configuration consultée. Ces paramètres doivent être adaptés à l’environnement.
-3. **Confidentialité des fiches :** certaines vues de détail sont accessibles sans décorateur d’authentification et affichent des informations personnelles, notamment des coordonnées et des données d’assurance. Définir précisément les données visibles publiquement et réserver le reste aux utilisateurs autorisés.
-4. **Autorisations :** plusieurs vues de modification ou de suppression vérifient seulement que l’utilisateur est connecté, sans contrôler systématiquement son rôle. Appliquer une politique d’autorisation cohérente à chaque opération.
-5. **API :** le sérialiseur expose tous les champs du conducteur. Créer un sérialiseur public limité et un contrôle d’accès adapté.
-6. **QR code :** vérifier la valeur de `SITE_URL` et éviter d’encoder une adresse locale dans les QR codes destinés à être scannés à l’extérieur.
-7. **Tests :** le fichier `gestion/tests.py` est vide dans la version consultée. Ajouter des tests pour les modèles, formulaires, permissions, routes, QR codes et API.
-8. **Données et médias :** ne pas versionner une base SQLite réelle ni des photos ou documents personnels. Utiliser des données de démonstration anonymisées et un stockage adapté.
-9. **Qualité du code :** vérifier les routes en doublon, les vues non reliées à une URL, les imports inutilisés et les comportements de suppression associés aux objets liés.
+1. **Rotation des secrets :** les anciennes valeurs sensibles ont été retirées des fichiers actifs, mais restent présentes dans l’historique Git. Les révoquer et les remplacer immédiatement dans les services concernés ; envisager ensuite un nettoyage de l’historique.
+2. **Configuration de production :** renseigner et vérifier les variables Render, l’URL HTTPS, les domaines autorisés et les paramètres CSRF.
+3. **Recette de confidentialité :** vérifier par des tests manuels et automatisés que la page QR ne révèle que les informations prévues et que les autres vues exigent le bon rôle.
+4. **Matrice des permissions :** vérifier toutes les vues, les formulaires et les routes API, y compris les opérations secondaires et les accès directs par URL.
+5. **Historique des motos :** valider la migration sur une copie de la base réelle, notamment le passage de la relation un-à-un à une relation plusieurs motos par conducteur.
+6. **Fichiers médias :** les transactions SQL ne restaurent pas automatiquement les fichiers stockés. Ajouter un nettoyage des fichiers orphelins et vérifier le stockage persistant des photos et QR codes.
+7. **Tests :** les tests de non-régression et le workflow GitHub Actions sont ajoutés ; leur exécution doit être confirmée avant fusion.
+8. **Données et médias :** conserver des sauvegardes, ne pas versionner les données personnelles et configurer un stockage persistant en production.
+9. **Recette fonctionnelle :** contrôler le parcours complet d’enregistrement, de génération du QR, de contrôle agent, de création et de traitement d’un rapport, puis de remplacement d’une moto.
 
 ### Fonctionnalités non confirmées dans le code consulté
 
@@ -267,4 +267,4 @@ Pour contribuer :
 
 **Projet :** ZemiConnect — gestion et identification des conducteurs de taxi-moto.  
 **Dépôt :** https://github.com/Phofe/gestion_django  
-**Branche documentée :** `master`
+**Branche de refonte :** `refonte/zemiconnect-securite-metier`
