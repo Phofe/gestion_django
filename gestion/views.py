@@ -328,6 +328,7 @@ def remplacer_moto(request, conducteur_pk):
     return render(request, "gestion/modifier_moto.html", {"form": form, "conducteur": conducteur})
 
 
+@require_POST
 @gestionnaire_required
 def traiter_rapport(request, pk):
     rapport = get_object_or_404(RapportControle, pk=pk)
