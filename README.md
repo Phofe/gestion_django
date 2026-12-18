@@ -176,7 +176,7 @@ Le code des signaux prévoit la création du profil Gestionnaire pour un superut
 
 ## 🔧 Configuration
 
-La configuration est désormais pilotée par des variables d’environnement. Utiliser `.env.example` comme liste de référence et fournir les valeurs dans l’environnement d’exécution. Les principaux paramètres sont :
+La configuration est désormais pilotée par des variables d’environnement. Utiliser `.env.example` comme liste de référence et fournir les valeurs dans l’environnement d’exécution (ce fichier exemple n’est pas chargé automatiquement par Django). Les principaux paramètres sont :
 
 - `SECRET_KEY` : utiliser une variable d’environnement et une clé secrète propre à chaque environnement ;
 - `DEBUG` : désactiver le mode debug en production ;
