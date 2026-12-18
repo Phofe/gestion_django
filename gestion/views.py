@@ -67,6 +67,7 @@ def public_conducteur_detail(request, pk):
     return render(request, "gestion/conducteur_public.html", {
         "conducteur": conducteur,
         "statut_assurance": statut_assurance,
+        "statut_droit_taxi": bool(conducteur.date_souscription_droit_taxi),
     })
 
 
