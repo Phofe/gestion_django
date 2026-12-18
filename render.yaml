@@ -11,8 +11,6 @@ services:
         value: "False"
       - key: DJANGO_SECRET_KEY
         generateValue: true
-      - key: SITE_URL
-        value: ""
       - fromDatabase:
           name: taxi-db
           property: connectionString
